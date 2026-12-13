@@ -6,9 +6,9 @@
 <title>คาเฟ่มือวิเศษ</title>
 <meta name="claude:search" content="เกมทำอาหารร่วมมือแนว Overcooked ในร้านคาเฟ่กลางดันเจี้ยน โทนไม้และแสงเทียน ผู้เล่นทำเมนูตามออเดอร์ที่เป็นไอคอนและตัวเลข สื่อสารด้วยระบบ ping และพิมพ์ชื่อเมนูภาษาอังกฤษเพื่อเสิร์ฟ มีเกรดความหายากของเมนูและคะแนนเป้าหมาย เล่นสองคนเครื่องเดียวหรือออนไลน์">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;600&family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;600&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--ink:#3B2416;--parch:#F6E6C4;--parch2:#E6CB98;--wood:#6B4428;--woodd:#2A1A12;--gold:#F2B33D;--cream:#FFE9C2;--red:#B8322A;--f:"Pixelify Sans",Mitr,"Noto Sans Thai",system-ui,sans-serif}
+:root{color-scheme:dark;--ink:#3B2416;--parch:#F6E6C4;--parch2:#E6CB98;--wood:#6B4428;--woodd:#2A1A12;--gold:#F2B33D;--cream:#FFE9C2;--red:#B8322A;--f:Fredoka,Mitr,"Noto Sans Thai",system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;min-height:100vh;color:var(--cream);font:16px/1.5 var(--f);overflow-x:clip;background:radial-gradient(ellipse at 50% 20%,#4A2E1D,#1B100A 70%) fixed}
 button,input{font:inherit}
@@ -78,9 +78,10 @@ details summary{cursor:pointer;color:var(--gold);font-weight:600}
 .tb-head{display:flex;gap:12px;align-items:center;justify-content:center}
 .tb-head .em{font-size:40px}
 .tb-tier{display:inline-block;font:600 12px var(--f);color:#fff;background:var(--tc);padding:1px 8px;border-radius:4px;letter-spacing:2px}
-.tb-word{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin:8px 0}
+.tb-word{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;margin:8px 0}
+.tb-word .wd{display:flex;gap:4px;flex-wrap:nowrap}
 .tb-word span{font:600 28px var(--f);width:30px;height:40px;display:grid;place-items:center;border-radius:5px;background:#FFF8E8;border:2px solid #C9A26B;color:#B9A07A}
-.tb-word .sp{width:14px;background:none;border:0}
+.tb-word.small span{font-size:22px;width:24px;height:34px}
 .tb-word .done{background:#7CD68F;border-color:#3E9A53;color:#173D20}
 .tb-word .cur{background:#FFE08A;border-color:#D98A1F;color:var(--ink);animation:pulse .8s infinite}
 @keyframes pulse{50%{transform:translateY(-3px)}}
@@ -235,7 +236,7 @@ const SPAWN=[[3.5,2.5],[11.5,2.5],[3.5,6.5],[11.5,6.5]]; // เลขคี่�
 const CANDLES=[[7,0],[9,0],[0,1],[15,1],[0,5],[15,5],[4,8],[11,8]];
 const KIND={need:{c:'#E07A2E',s:'circle'},danger:{c:'#D9363E',s:'tri'},ok:{c:'#2A9D6F',s:'diamond'},go:{c:'#3F70C2',s:'square'},wait:{c:'#8E5BB4',s:'circle'},love:{c:'#D9508F',s:'diamond'}};
 const WHEEL=[{icon:'🆘',text:'ช่วย!',kind:'danger'},{icon:'✋',text:'ฉันเอง',kind:'ok'},{icon:'✅',text:'เสร็จ!',kind:'ok'},{icon:'⏳',text:'รอ…',kind:'wait'},{icon:'⚠️',text:'ระวัง!',kind:'danger'},{icon:'💖',text:'เก่ง!',kind:'love'}];
-const FONT='"Pixelify Sans",Mitr,"Noto Sans Thai",sans-serif';
+const FONT='Fredoka,Mitr,"Noto Sans Thai",sans-serif';
 
 /* ===================== ตั้งค่า ===================== */
 const SET={hint:true,fx:true,shake:!matchMedia('(prefers-reduced-motion: reduce)').matches};
@@ -451,7 +452,8 @@ function syncTypeBox(){
   $('tbE').textContent=r.e;$('tbTier').textContent=T.n.toUpperCase()+' · '+T.th;$('tbTh').textContent=r.n;
   $('tbWho').textContent=(mode==='local'?'P'+(p.pid+1)+' กำลังพิมพ์ · ':'')+'พิมพ์ชื่อภาษาอังกฤษเพื่อเสิร์ฟ · ESC = ยกเลิก';
   let i=0;
-  $('tbWord').innerHTML=[...r.en].map(ch=>{if(ch===' ')return'<span class="sp"></span>';const cls=i<tLocal.n?'done':i===tLocal.n?'cur':'';i++;return`<span class="${cls}">${ch}</span>`;}).join('');
+  $('tbWord').classList.toggle('small',r.en.length>14);
+  $('tbWord').innerHTML=r.en.split(' ').map(w=>'<div class="wd">'+[...w].map(ch=>{const cls=i<tLocal.n?'done':i===tLocal.n?'cur':'';i++;return`<span class="${cls}">${ch}</span>`;}).join('')+'</div>').join('');
   $('tbInfo').innerHTML=`อ่านว่า <b style="font-family:Mitr">${r.read}</b> · `+r.words.map(w=>`<b>${w[0]}</b> = ${w[1]}`).join(' · ')+`<br><small>${r.desc}</small>`;
   box.classList.remove('hidden');
 }
@@ -529,15 +531,30 @@ $('bRestart').onclick=()=>{if(mode!=='client')startGame(mode==='host'?lobbyPids:
 $('bQuit').onclick=leave;
 
 /* ===================== ออนไลน์ (PeerJS / WebRTC) ===================== */
+// ใส่ลิงก์ TURN จาก metered.ca (สมัครฟรี) เพื่อให้คนที่เน็ตบล็อกการต่อตรงเข้าห้องได้
+// เช่น 'https://ชื่อแอป.metered.live/api/v1/turn/credentials?apiKey=xxxxxxxx'
+const METERED_URL='';
+const STUN=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'}];
+async function iceConfig(){
+  let ice=[...STUN];
+  if(METERED_URL){try{const r=await fetch(METERED_URL);const j=await r.json();if(Array.isArray(j))ice=ice.concat(j);}catch(e){}}
+  return{config:{iceServers:ice},debug:0};
+}
+let netTimer=null;
+const clearNetTimer=()=>{if(netTimer){clearTimeout(netTimer);netTimer=null;}};
+const TIPS=' · ลอง: ปิด VPN / ปิด Shields หรือส่วนเสริมบล็อกโฆษณา / เปลี่ยนเบราว์เซอร์ (Chrome) / ใช้ฮอตสปอตมือถือ แล้วกด "เข้าห้อง" อีกครั้ง';
 const PFX='signsip-cafe-';
 function netErr(msg){$('menuMsg').textContent=msg;$('lobbyMsg').textContent=msg;}
 function hasPeer(){if(typeof Peer==='undefined'){netErr('โหลดระบบออนไลน์ไม่ได้ (ต้องเปิดผ่านเว็บจริง เช่น GitHub Pages และมีอินเทอร์เน็ต) — ลองโหมดเครื่องเดียวก่อนได้');return false;}return true;}
 function randCode(){const a='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<4;i++)s+=a[Math.floor(Math.random()*a.length)];return s;}
 function renderLobby(){$('lPlayers').innerHTML=lobbyPids.map(p=>`<span style="background:${PCOL[p]}">P${p+1}${p===myPid?' (คุณ)':''}</span>`).join('');}
-function hostGame(){
+async function hostGame(){
   if(!hasPeer())return;
-  const code=randCode();peer=new Peer(PFX+code);netErr('กำลังสร้างห้อง…');
-  peer.on('open',()=>{mode='host';myPid=0;lobbyPids=[0];conns=[];$('lCode').textContent=code;$('bStart').classList.remove('hidden');$('lWait').classList.add('hidden');netErr('');renderLobby();show('lobby');});
+  try{peer&&peer.destroy();}catch(e){}clearNetTimer();
+  netErr('กำลังสร้างห้อง… (1/2 ต่อเซิร์ฟเวอร์กลาง)');
+  const code=randCode();peer=new Peer(PFX+code,await iceConfig());
+  netTimer=setTimeout(()=>netErr('ต่อเซิร์ฟเวอร์กลางไม่ได้ใน 10 วินาที'+TIPS),10000);
+  peer.on('open',()=>{clearNetTimer();mode='host';myPid=0;lobbyPids=[0];conns=[];$('lCode').textContent=code;$('bStart').classList.remove('hidden');$('lWait').classList.add('hidden');netErr('');renderLobby();show('lobby');});
   peer.on('connection',c=>{
     c.on('open',()=>{
       const free=[1,2,3].find(p=>!lobbyPids.includes(p));
@@ -561,17 +578,25 @@ function hostGame(){
   });
   peer.on('error',e=>{if(e.type==='unavailable-id'){peer.destroy();hostGame();}else netErr('เชื่อมต่อไม่ได้: '+e.type);});
 }
-function joinGame(code){
-  if(!hasPeer())return;
+let joining=false;
+async function joinGame(code){
+  if(!hasPeer()||joining)return;
   code=code.trim().toUpperCase();if(code.length!==4){netErr('ใส่รหัสห้อง 4 ตัว');return;}
-  netErr('กำลังเข้าห้อง '+code+'…');peer=new Peer();
+  joining=true;try{peer&&peer.destroy();}catch(e){}clearNetTimer();
+  netErr('ขั้น 1/3: ต่อเซิร์ฟเวอร์กลาง…');
+  peer=new Peer(await iceConfig());
+  const fail=msg=>{clearNetTimer();joining=false;try{peer&&peer.destroy();}catch(e){}peer=null;hostConn=null;netErr(msg);};
+  netTimer=setTimeout(()=>fail('ขั้น 1/3 ไม่ผ่าน: ต่อเซิร์ฟเวอร์กลางไม่ได้'+TIPS),10000);
   peer.on('open',()=>{
+    clearNetTimer();netErr('ขั้น 2/3: หาห้อง '+code+'…');
     hostConn=peer.connect(PFX+code,{reliable:true});
-    hostConn.on('open',()=>{mode='client';netErr('');});
+    netTimer=setTimeout(()=>fail('ขั้น 3/3 ไม่ผ่าน: เจอห้องแล้วแต่ต่อตรงกับเจ้าของห้องไม่ได้ (เน็ต/เบราว์เซอร์บล็อก P2P)'+(METERED_URL?'':' — แก้ถาวรได้ด้วยการใส่ TURN')+TIPS),12000);
+    hostConn.on('iceStateChanged',s=>{if(s==='checking')netErr('ขั้น 3/3: เจอห้องแล้ว กำลังต่อตรงกับเจ้าของห้อง…');if(s==='failed')fail('ขั้น 3/3 ไม่ผ่าน: ต่อตรงกับเจ้าของห้องไม่ได้'+TIPS);});
+    hostConn.on('open',()=>{clearNetTimer();joining=false;mode='client';netErr('');});
     hostConn.on('data',onClientData);
     hostConn.on('close',()=>{if(mode==='client'){leave();netErr('หลุดจากห้องแล้ว (เจ้าของห้องออก?)');}});
   });
-  peer.on('error',e=>netErr(e.type==='peer-unavailable'?'ไม่เจอห้องนี้ ลองเช็กรหัสอีกที':'เชื่อมต่อไม่ได้: '+e.type));
+  peer.on('error',e=>fail(e.type==='peer-unavailable'?'ไม่เจอห้อง '+code+' ลองเช็กรหัส หรือให้เจ้าของห้องสร้างใหม่':'เชื่อมต่อไม่ได้ ('+e.type+')'+TIPS));
 }
 function onClientData(d){
   if(d.t==='full'){netErr('ห้องเต็มแล้ว (4 คน)');return;}
@@ -585,6 +610,7 @@ function onClientData(d){
 }
 function broadcast(m){for(const {c} of conns)if(c.open)c.send(m);}
 function leave(){
+  clearNetTimer();joining=false;
   try{peer&&peer.destroy();}catch(e){}
   peer=null;hostConn=null;conns=[];mode='menu';S=null;parts=[];$('typeBox').classList.add('hidden');show('menu');
 }
@@ -733,7 +759,7 @@ function hatch(g,px,py){
   g.fillStyle='#FFE08A';g.fillRect(px+24,py+19,4,4);g.fillStyle='#2A1A12';g.fillRect(px+28,py+13,4,4);label(g,'SERVE',px,py);
 }
 buildBG();
-if(document.fonts)document.fonts.load(`600 10px "Pixelify Sans"`).then(buildBG).catch(()=>{});
+if(document.fonts)document.fonts.load(`600 10px Fredoka`).then(buildBG).catch(()=>{});
 
 /* ===================== วาดภาพ ===================== */
 function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
