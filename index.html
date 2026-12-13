@@ -107,6 +107,7 @@ details summary{cursor:pointer;color:var(--gold);font-weight:600}
   <h2>📖 วิธีเล่น</h2>
   <ol class="how">
    <li><b>อ่านออเดอร์</b> ด้านบน: 🧋 <b>×2</b> = ทำ 2 แก้ว · 🍃×1 🥛×1 = ของที่ใช้ · → 🌀 / ♨️ = ปั่นหรืออบ · → 🛎️ = ไปส่ง</li>
+   <li><b>ครัวแบ่ง 2 ฝั่ง</b>: ฝั่งซ้าย (P1) มี 🥛 🍞 🍓 + 🌀 เครื่องปั่น · ฝั่งขวา (P2) มี 🍃 🫘 🍫 + ♨️ เตาอบ — ต้องส่งของข้ามกันที่โต๊ะ <b>⇄ PASS</b> ตรงกลาง และใช้ Ping บอกเพื่อนว่าต้องการอะไร</li>
    <li><b>หยิบของ</b> จากลัง แล้ววางรวมกันบนโต๊ะ ป้ายเหนือหัวจะบอกขั้นต่อไป</li>
    <li><b>เสิร์ฟ</b> ที่ 🛎️ แล้ว<b>พิมพ์ชื่อเมนูภาษาอังกฤษ</b>ให้ครบ จะมีคำแปลไทยให้ดูด้วย พิมพ์ไม่ผิดเลยได้โบนัส</li>
    <li><b>เกรดสี</b>: <span style="color:#7A746A">Common</span> · <span style="color:#3E9A53">Uncommon</span> · <span style="color:#2F7FCB">Rare</span> · <span style="color:#8E4BC2">Epic</span> · <span style="color:#C98A12">Legendary</span> ยิ่งหายาก ยิ่งได้คะแนนเยอะ</li>
@@ -198,15 +199,18 @@ details summary{cursor:pointer;color:var(--gold);font-weight:600}
 /* ===================== ข้อมูลเกม (แก้ตรงนี้ได้) ===================== */
 const TILE=60,COLS=16,ROWS=9,HUD=118,MAPH=ROWS*TILE,W=COLS*TILE,H=MAPH+HUD;
 const ROUND=180, TARGETS=[450,800,1150]; // เวลาต่อรอบ (วินาที) และคะแนนสำหรับ 1, 2, 3 ดาว
+// ครัวแบ่ง 2 ฝั่ง: ซ้าย (P1, P3) = นม ขนมปัง สตรอว์ + เครื่องปั่น · ขวา (P2, P4) = ชา กาแฟ ช็อก + เตาอบ
+// คอลัมน์กลาง x=8: # = โต๊ะส่งของข้ามฝั่ง, Z = กำแพง
+const MID=8;
 const MAP=[
- "#N#T#C#S#B#H####",
- "#..............W",
- "#..............W",
- "L..##########..#",
- "#..............#",
- "O..............X",
- "#..##########..#",
- "L..............O",
+ "#N#B#S##Z#T#C#H#",
+ "#.......#......#",
+ "W.......Z......W",
+ "#.......#......#",
+ "L..##...Z..##..O",
+ "#.......#......#",
+ "L.......Z......O",
+ "X.......#......X",
  "################"];
 const ING={milk:{e:'🥛',n:'นม',en:'MILK'},tea:{e:'🍃',n:'ใบชา',en:'TEA'},coffee:{e:'🫘',n:'เมล็ดกาแฟ',en:'COFFEE'},straw:{e:'🍓',n:'สตรอว์เบอร์รี่',en:'BERRY'},bread:{e:'🍞',n:'ขนมปัง',en:'BREAD'},choco:{e:'🍫',n:'ช็อกโกแลต',en:'CHOCO'}};
 const CRATE={N:'milk',T:'tea',C:'coffee',S:'straw',B:'bread',H:'choco'};
@@ -227,8 +231,8 @@ const RECIPES=[
 const PROC={blend:{n:'ปั่น',e:'🌀',t:4},bake:{n:'อบ',e:'♨️',t:5}};
 const BURN_AT=12;
 const PCOL=['#F07A5A','#4FB8AC','#A07CDB','#EDBB45'],PDARK=['#8E3520','#1F6A62','#553583','#8A6410'];
-const SPAWN=[[2.5,2.5],[13.5,4.5],[2.5,7.5],[13.5,7.5]];
-const CANDLES=[[3,3],[12,3],[7,6],[0,4],[15,4],[5,8],[10,8],[13,0]];
+const SPAWN=[[3.5,2.5],[11.5,2.5],[3.5,6.5],[11.5,6.5]]; // เลขคี่อยู่ฝั่งขวา
+const CANDLES=[[7,0],[9,0],[0,1],[15,1],[0,5],[15,5],[4,8],[11,8]];
 const KIND={need:{c:'#E07A2E',s:'circle'},danger:{c:'#D9363E',s:'tri'},ok:{c:'#2A9D6F',s:'diamond'},go:{c:'#3F70C2',s:'square'},wait:{c:'#8E5BB4',s:'circle'},love:{c:'#D9508F',s:'diamond'}};
 const WHEEL=[{icon:'🆘',text:'ช่วย!',kind:'danger'},{icon:'✋',text:'ฉันเอง',kind:'ok'},{icon:'✅',text:'เสร็จ!',kind:'ok'},{icon:'⏳',text:'รอ…',kind:'wait'},{icon:'⚠️',text:'ระวัง!',kind:'danger'},{icon:'💖',text:'เก่ง!',kind:'love'}];
 const FONT='"Pixelify Sans",Mitr,"Noto Sans Thai",sans-serif';
@@ -279,10 +283,10 @@ function nextStep(d){
 function newState(pids){
   const st={phase:'play',clock:0,time:ROUND,score:0,served:{},missed:0,seen:{},players:[],stations:{},orders:[],pings:[],fx:[],next:2,oid:1,pc:1,fc:1,hint:SET.hint,paused:null,mis:0,chars:0};
   for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)if('#LO'.includes(MAP[y][x]))st.stations[key(x,y)]={item:null,prog:0};
-  pids.forEach((pid,i)=>st.players.push(mkPlayer(pid,i)));
+  pids.forEach(pid=>st.players.push(mkPlayer(pid)));
   return st;
 }
-const mkPlayer=(pid,i)=>({pid,x:SPAWN[i][0],y:SPAWN[i][1],fx:0,fy:1,hold:null,st:1,tired:false,typing:null});
+const mkPlayer=pid=>({pid,x:SPAWN[pid][0],y:SPAWN[pid][1],fx:0,fy:1,hold:null,st:1,tired:false,typing:null});
 
 /* ===================== ตรรกะเกม (host / local) ===================== */
 function hits(x,y,r){
@@ -312,7 +316,8 @@ function interact(p){
     const r=match(p.hold),o=r&&S.orders.find(o=>o.r===r.id);
     if(!o){fx(tx+.5,ty,r?'❌ ไม่มีออเดอร์ '+r.e:'❌ ยังไม่เสร็จ','#C02A2A');return;}
     if(mode==='local'&&S.players.some(q=>q.typing)){fx(tx+.5,ty,'✍️ รอเพื่อนพิมพ์ก่อน','#8E5BB4');return;}
-    p.typing={r:r.id,oid:o.id,n:0,wx:tx+.5,wy:ty};
+    S.tk=(S.tk||0)+1;
+    p.typing={r:r.id,oid:o.id,tk:S.tk,n:0,wx:tx+.5,wy:ty};
     return;
   }
   if(!st)return;
@@ -403,7 +408,7 @@ function contextPing(tx,ty){
     if(st.item.p)return{...at,icon:'✅',text:'เสร็จ! หยิบ',kind:c==='O'?'danger':'ok'};
     return{...at,icon:'⏳',text:'รอ '+pe,kind:'wait'};
   }
-  if(c==='#'){if(st&&st.item)return{...at,...nextStep(st.item)};return{...at,icon:'📍',text:'วาง!',kind:'go'};}
+  if(c==='#'){if(st&&st.item)return{...at,...nextStep(st.item)};if(tx===MID)return{...at,icon:'⇄',text:'ส่งข้ามตรงนี้',kind:'go'};return{...at,icon:'📍',text:'วาง!',kind:'go'};}
   return{...at,icon:'📍',text:'มานี่!',kind:'go'};
 }
 const playing=()=>S&&S.phase==='play'&&S.paused==null;
@@ -417,7 +422,7 @@ function frontPing(pid){const pl=S&&S.players.find(q=>q.pid===pid);if(!pl)return
 
 /* ===================== ระบบพิมพ์ ===================== */
 function typer(){if(!S||S.phase!=='play')return null;const ids=mode==='local'?localPids:[myPid];return S.players.find(p=>ids.includes(p.pid)&&p.typing)||null;}
-function syncT(p){if(tLocal.pid!==p.pid||tLocal.oid!==p.typing.oid)tLocal={pid:p.pid,oid:p.typing.oid,n:0,mis:0,done:false};}
+function syncT(p){if(tLocal.pid!==p.pid||tLocal.tk!==p.typing.tk)tLocal={pid:p.pid,tk:p.typing.tk,n:0,mis:0,done:false};}
 function typeKey(ch){
   const p=typer();if(!p||S.paused!=null)return;syncT(p);if(tLocal.done)return;
   const w=word(R(p.typing.r));
@@ -438,9 +443,9 @@ function cancelType(){
 }
 function syncTypeBox(){
   const p=typer(),box=$('typeBox');
-  if(!p||(tLocal.done&&tLocal.pid===p.pid&&tLocal.oid===p.typing.oid)||S.paused!=null){if(!box.classList.contains('hidden'))box.classList.add('hidden');tbSig='';return;}
+  if(!p||(tLocal.done&&tLocal.pid===p.pid&&tLocal.tk===p.typing.tk)||S.paused!=null){if(!box.classList.contains('hidden'))box.classList.add('hidden');tbSig='';return;}
   syncT(p);
-  const sig=p.pid+'|'+p.typing.oid+'|'+tLocal.n;if(sig===tbSig)return;tbSig=sig;
+  const sig=p.pid+'|'+p.typing.tk+'|'+tLocal.n;if(sig===tbSig)return;tbSig=sig;
   const r=R(p.typing.r),T=TIERS[r.tier];
   box.style.setProperty('--tc',T.c);
   $('tbE').textContent=r.e;$('tbTier').textContent=T.n.toUpperCase()+' · '+T.th;$('tbTh').textContent=r.n;
@@ -539,7 +544,7 @@ function hostGame(){
       if(free===undefined){c.send({t:'full'});setTimeout(()=>c.close(),300);return;}
       conns.push({c,pid:free});lobbyPids.push(free);lobbyPids.sort();
       c.send({t:'welcome',pid:free});broadcast({t:'lobby',pids:lobbyPids});renderLobby();
-      if(S&&!S.players.find(p=>p.pid===free))S.players.push(mkPlayer(free,S.players.length));
+      if(S&&!S.players.find(p=>p.pid===free))S.players.push(mkPlayer(free));
     });
     c.on('data',d=>{
       const cc=conns.find(q=>q.c===c);if(!cc||!S&&d.t!=='keys')return;
@@ -659,7 +664,7 @@ function buildBG(){
   const g=bg.getContext('2d'),r=rng(11);
   for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){
     const px=x*TILE,py=y*TILE,t=r();
-    g.fillStyle=`hsl(${26+t*8},${30+t*10}%,${55+t*9}%)`;g.fillRect(px,py,TILE,TILE);
+    g.fillStyle=x<MID?`hsl(${30+t*8},${30+t*10}%,${56+t*9}%)`:`hsl(${12+t*8},${26+t*10}%,${54+t*9}%)`;g.fillRect(px,py,TILE,TILE);
     g.fillStyle='rgba(70,40,22,.45)';g.fillRect(px,py,TILE,2);g.fillRect(px,py,2,TILE);
     if((x+y)%2)g.fillRect(px+30,py,2,TILE);else g.fillRect(px,py+30,TILE,2);
     g.fillStyle='rgba(255,240,210,.16)';g.fillRect(px+2,py+2,TILE-4,3);
@@ -672,7 +677,9 @@ function buildBG(){
   for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){
     const c=MAP[y][x];if(c==='.')continue;const px=x*TILE,py=y*TILE;
     if(c==='O'){oven(g,px,py);continue;}
+    if(c==='Z'){wall(g,px,py);continue;}
     counter(g,px,py,r);
+    if(x===MID&&c==='#'&&y>0&&y<ROWS-1){g.fillStyle='rgba(242,179,61,.35)';g.fillRect(px+4,py+4,TILE-8,36);label(g,'⇄ PASS',px,py);}
     if(CRATE[c])crate(g,px,py,CRATE[c]);
     if(c==='L')blender(g,px,py);
     if(c==='X')barrel(g,px,py);
@@ -707,6 +714,11 @@ function oven(g,px,py){
   g.fillStyle='#2A1A12';g.beginPath();g.moveTo(px+12,py+46);g.lineTo(px+12,py+26);g.arc(px+30,py+26,18,Math.PI,0);g.lineTo(px+48,py+46);g.closePath();g.fill();
   g.fillStyle='#1A0D06';g.beginPath();g.moveTo(px+15,py+46);g.lineTo(px+15,py+27);g.arc(px+30,py+27,15,Math.PI,0);g.lineTo(px+45,py+46);g.closePath();g.fill();
   g.fillStyle='#4E3E34';g.fillRect(px+2,py+46,TILE-4,12);label(g,'OVEN',px,py);
+}
+function wall(g,px,py){
+  g.fillStyle='#1A0F08';g.fillRect(px,py,TILE,TILE);g.fillStyle='#6A5A50';g.fillRect(px+2,py+2,TILE-4,TILE-4);
+  g.fillStyle='#57483F';for(let y=0;y<5;y++)for(let x=0;x<3;x++)g.fillRect(px+3+x*19+(y%2)*9,py+3+y*11,16,9);
+  g.fillStyle='rgba(255,230,200,.2)';g.fillRect(px+2,py+2,TILE-4,4);g.fillStyle='rgba(0,0,0,.25)';g.fillRect(px+2,py+50,TILE-4,8);
 }
 function barrel(g,px,py){
   g.fillStyle='#2A1A12';g.beginPath();g.ellipse(px+30,py+24,19,21,0,0,7);g.fill();
@@ -845,7 +857,7 @@ function drawLights(clk){
     for(const k in S.stations){const st=S.stations[k];if(!st.item)continue;const [x,y]=k.split(',').map(Number),c=MAP[y][x];
       if(c==='O')glow(x*TILE+30,y*TILE+36,st.item.p==='burnt'?140+10*Math.sin(clk*20):100,st.item.p==='burnt'?'rgba(255,80,30,.4)':'rgba(255,130,40,.28)');
       const r=match(st.item);if(r&&r.tier>=2)glow(x*TILE+30,y*TILE+24,46,hexA(TIERS[r.tier].c,.35));}
-    for(let y=0;y<ROWS;y++)if(MAP[y][15]==='W')glow(15*TILE+30,y*TILE+30,80,'rgba(255,200,90,.14)');
+    for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)if(MAP[y][x]==='W')glow(x*TILE+30,y*TILE+30,80,'rgba(255,200,90,.14)');
     for(const p of S.players){const [x,y]=playerPos(p);glow(x*TILE,y*TILE,70,'rgba(255,200,140,.08)');const r=match(p.hold);if(r&&r.tier>=2)glow(x*TILE,y*TILE,50,hexA(TIERS[r.tier].c,.3));}
     ctx.globalCompositeOperation='source-over';
   }
