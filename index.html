@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>คาเฟ่มือวิเศษ</title>
+<meta name="claude:search" content="เกมทำอาหารร่วมมือแนว Overcooked ธีมคาเฟ่พาสเทล ผู้เล่นช่วยกันทำเมนูตามออเดอร์ที่เป็นไอคอน ตัวเลข และลูกศรบอกขั้นตอน สื่อสารกันด้วยระบบ ping ที่เห็นด้วยตาโดยไม่ต้องใช้เสียง เล่นสองคนบนคีย์บอร์ดเดียวหรือออนไลน์ผ่านรหัสห้อง">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#FDF1E4;--ink:#5B4636;--card:#FFFDF8;--peach:#FFC8A2;--mint:#B8E0D2;--lav:#D6C6E1;--sky:#A7C7E7;--accent:#E07A5F}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Mitr,"Noto Sans Thai",system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{background:var(--peach);border:0;border-radius:14px;padding:10px 16px;min-height:44px;cursor:pointer;box-shadow:0 3px 0 #d9a07c;transition:transform .08s}
+button:hover{transform:translateY(-1px)}button:active{transform:translateY(2px);box-shadow:0 1px 0 #d9a07c}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#wrap{display:flex;gap:14px;padding:14px;max-width:1260px;margin:0 auto;align-items:flex-start;flex-wrap:wrap}
+#stage{position:relative;flex:1 1 640px}
+canvas{display:block;width:100%;height:auto;border-radius:20px;background:#FBEFE3;box-shadow:0 6px 0 #ead2bb;touch-action:none}
+#side{flex:0 1 270px;display:flex;flex-direction:column;gap:12px}
+.box{background:var(--card);border-radius:18px;padding:12px 14px;box-shadow:0 4px 0 #ead2bb}
+.box h3{margin:0 0 8px;font-size:16px}
+#log{list-style:none;margin:0;padding:0;max-height:260px;overflow:auto;font-size:14px}
+#log li{padding:5px 8px;border-radius:10px;margin-bottom:4px;background:#FFF6EC;border-left:5px solid #ccc}
+#wheelBtns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#wheelBtns button{padding:6px 4px;font-size:13px;line-height:1.2;min-height:52px;background:var(--mint);box-shadow:0 3px 0 #8fbfae}
+.keys{font-size:13px;margin:0;padding-left:18px}
+kbd{background:#FFF1E0;border:1px solid #e3c7aa;border-radius:6px;padding:0 5px;font-size:12px}
+.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(253,241,228,.88);border-radius:20px;padding:16px;overflow:auto}
+.hidden{display:none!important}
+.panel{background:var(--card);border-radius:24px;padding:22px 26px;max-width:560px;width:100%;box-shadow:0 6px 0 #ead2bb;text-align:center}
+.panel h1{margin:0;font-size:40px;line-height:1.1}
+.panel .sub{margin:6px 0 16px}
+.panel .col{display:flex;flex-direction:column;gap:10px}
+.row{display:flex;gap:8px}.row input{flex:1;min-height:44px;border-radius:14px;border:2px solid #ead2bb;padding:0 12px;font-size:18px;text-transform:uppercase;text-align:center;background:#fff}
+.code{font-size:44px;font-weight:600;letter-spacing:6px;color:var(--accent)}
+.pl{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.pl span{padding:6px 12px;border-radius:12px;font-weight:600}
+.msg{min-height:22px;font-size:14px;color:#b5543a}
+.signs{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin:10px 0}
+.sg{background:#FFF6EC;border-radius:14px;padding:8px;font-size:14px}
+.sg .im{height:76px;display:flex;align-items:center;justify-content:center;font-size:38px;background:var(--lav);border-radius:10px;margin-bottom:4px;overflow:hidden}
+.sg img{max-height:76px;max-width:100%}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.opts button{background:var(--sky);box-shadow:0 3px 0 #7ea3c8}
+.opts .ok{background:#9ED9B5}.opts .no{background:#F4A3A3}
+small{font-size:13px;opacity:.8}
+label{font-size:15px}
+</style>
+<div id="wrap">
+  <div id="stage">
+    <canvas id="cv" width="960" height="650"></canvas>
+
+    <div id="menu" class="overlay">
+      <div class="panel">
+        <h1>🤟 คาเฟ่มือวิเศษ</h1>
+        <p class="sub">ดูออเดอร์ที่เป็นภาพ 🧋×2 = 🍃×1 🥛×1 → 🛎️<br>ช่วยกันทำ สื่อสารกับเพื่อนด้วย <b>Ping</b> ไม่ต้องใช้เสียง</p>
+        <div class="col">
+          <button id="bLocal">🎮 เล่นเครื่องเดียว (1–2 คน คีย์บอร์ดเดียว)</button>
+          <button id="bHost" style="background:var(--mint);box-shadow:0 3px 0 #8fbfae">🏠 สร้างห้องออนไลน์ (สูงสุด 4 คน)</button>
+          <div class="row"><input id="codeIn" maxlength="4" placeholder="รหัสห้อง" aria-label="รหัสห้อง"><button id="bJoin" style="background:var(--lav);box-shadow:0 3px 0 #a993bd">🚪 เข้าห้อง</button></div>
+          <label><input type="checkbox" id="hintChk" checked> แสดงขั้นตอนบนออเดอร์ + ป้ายบอกขั้นต่อไปเหนือหัว (แนะนำ)</label>
+          <div class="msg" id="menuMsg"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="lobby" class="overlay hidden">
+      <div class="panel">
+        <h2 style="margin:0">ห้องของคุณ</h2>
+        <div>รหัสห้อง (บอกเพื่อนด้วยการพิมพ์หรือชูให้ดู 😉)</div>
+        <div class="code" id="lCode">----</div>
+        <div class="pl" id="lPlayers"></div>
+        <div class="col">
+          <button id="bStart">▶️ เริ่มเกม</button>
+          <div id="lWait" class="hidden">รอเจ้าของห้องกดเริ่ม…</div>
+          <button id="bLeave" style="background:#eee;box-shadow:0 3px 0 #ccc">ออก</button>
+          <div class="msg" id="lobbyMsg"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="end" class="overlay hidden"><div class="panel" id="endPanel"></div></div>
+  </div>
+
+  <div id="side">
+    <div class="box">
+      <h3>📣 Ping ล่าสุด</h3>
+      <ul id="log"><li style="border-color:#ddd">ยังไม่มีใคร ping — ลองคลิกที่อะไรสักอย่างในครัวดูสิ!</li></ul>
+    </div>
+    <div class="box">
+      <h3>⚡ Ping ด่วน (กด <kbd>1</kbd>–<kbd>6</kbd>)</h3>
+      <div id="wheelBtns"></div>
+    </div>
+    <div class="box">
+      <h3>🎮 วิธีเล่น</h3>
+      <ul class="keys">
+        <li><b>P1</b> เดิน <kbd>W A S D</kbd> · หยิบ/วาง <kbd>F</kbd> หรือ <kbd>Space</kbd> · ping สิ่งที่อยู่ข้างหน้า <kbd>G</kbd></li>
+        <li><b>P2</b> เดิน <kbd>↑ ↓ ← →</kbd> · หยิบ/วาง <kbd>/</kbd> หรือ <kbd>Enter</kbd> · ping <kbd>.</kbd></li>
+        <li><b>คลิกซ้าย</b> ที่ของในครัวหรือการ์ดออเดอร์ = ping ตามบริบท (กดรัวๆ ไอคอนจะใหญ่ขึ้น!)</li>
+        <li><b>คลิกขวาค้าง</b> = วงล้อ ping แล้วลากไปเลือก</li>
+        <li>อ่านออเดอร์: <b>🍹×2</b> = ทำ 2 แก้ว · <b>🍓×2 🥛×1</b> = ของที่ต้องใช้ · <b>→ 🌀 → 🛎️</b> = ปั่น แล้วส่ง</li>
+        <li>หยิบของมาวางรวมบนเคาน์เตอร์ → ใส่ <b>🌀</b> หรือ <b>♨️</b> ถ้าต้องใช้ → ส่งที่ <b>🛎️</b> · ป้ายเหนือหัวจะบอกขั้นต่อไป</li>
+        <li>ทิ้งในเตาอบนานเกินไปจะไหม้ 🔥 ให้เอาไปทิ้งที่ 🗑️</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+{
+/* ===================== ข้อมูลเกม (แก้ตรงนี้ได้) ===================== */
+const TILE=60, COLS=16, ROWS=9, HUD=110, W=COLS*TILE, H=ROWS*TILE+HUD;
+const ROUND=180; // วินาทีต่อรอบ
+const MAP=[
+ "#N#T#C#S#B#H####",
+ "#..............W",
+ "#..............W",
+ "L..##########..#",
+ "#..............#",
+ "O..............X",
+ "#..##########..#",
+ "L..............O",
+ "################"];
+const ING={milk:{e:'🥛',n:'นม'},tea:{e:'🍃',n:'ใบชา'},coffee:{e:'🫘',n:'เมล็ดกาแฟ'},straw:{e:'🍓',n:'สตรอว์เบอร์รี่'},bread:{e:'🍞',n:'ขนมปัง'},choco:{e:'🍫',n:'ช็อกโกแลต'}};
+const CRATE={N:'milk',T:'tea',C:'coffee',S:'straw',B:'bread',H:'choco'};
+// สูตรอาหาร: ใส่วัตถุดิบซ้ำได้ = ต้องใช้หลายชิ้น (สูงสุด 3 ชิ้นต่อจาน)
+const RECIPES=[
+ {id:'thai_tea',n:'ชาไทย',e:'🧋',ings:['milk','tea'],p:null},
+ {id:'latte',n:'ลาเต้',e:'☕',ings:['coffee','milk'],p:null},
+ {id:'toast',n:'ขนมปังปิ้ง',e:'🥪',ings:['bread'],p:'bake'},
+ {id:'smoothie',n:'สตรอว์ปั่น',e:'🍹',ings:['milk','straw','straw'],p:'blend'},
+ {id:'cocoa',n:'โกโก้ปั่น',e:'🥤',ings:['choco','milk'],p:'blend'},
+ {id:'choco_toast',n:'โทสต์ช็อก',e:'🍫',ings:['bread','choco'],p:'bake'}];
+const PROC={blend:{n:'ปั่น',e:'🌀',t:4},bake:{n:'อบ',e:'♨️',t:5}};
+const BURN_AT=12;
+const PCOL=['#FFB4A2','#A8DADC','#CDB4DB','#FFE08A'], PDARK=['#D9705A','#3D8B87','#8E6BAA','#B8901A'];
+const SPAWN=[[2.5,2.5],[13.5,4.5],[2.5,7.5],[13.5,7.5]];
+const KIND={need:{c:'#F08A4B',s:'circle'},danger:{c:'#E5484D',s:'tri'},ok:{c:'#2A9D8F',s:'diamond'},go:{c:'#4F7CC2',s:'square'},wait:{c:'#8E6BAA',s:'circle'},love:{c:'#E0609B',s:'diamond'}};
+const WHEEL=[{icon:'🆘',text:'ช่วย!',kind:'danger'},{icon:'✋',text:'ฉันเอง',kind:'ok'},{icon:'✅',text:'เสร็จ!',kind:'ok'},{icon:'⏳',text:'รอ…',kind:'wait'},{icon:'⚠️',text:'ระวัง!',kind:'danger'},{icon:'💖',text:'เก่ง!',kind:'love'}];
+
+
+/* ===================== สถานะ ===================== */
+const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+const $=id=>document.getElementById(id);
+let mode='menu'; // menu | local | host | client
+let S=null, myPid=0, localPids=[0,1];
+let inputs={}, acts={};
+let peer=null, conns=[], hostConn=null, lobbyPids=[0];
+let lastRecv=0, prevPos={}, lastSent='', sendTimer=0;
+let flash=0, seenPing={}, wheel=null, endShown=false, hint=true;
+
+const solid=(x,y)=>x<0||y<0||x>=COLS||y>=ROWS||MAP[y][x]!=='.';
+const key=(x,y)=>x+','+y;
+const dkey=d=>d.ings.slice().sort().join('+')+'|'+(d.p||'');
+const RKEY={};for(const r of RECIPES)RKEY[r.ings.slice().sort().join('+')+'|'+(r.p||'')]=r;
+const match=d=>d&&d.p!=='burnt'?RKEY[dkey(d)]:null;
+const R=id=>RECIPES.find(r=>r.id===id);
+const cnt=a=>{const m={};for(const i of a)m[i]=(m[i]||0)+1;return m;};
+const ingStr=a=>{const m=cnt(a);return Object.keys(m).map(k=>ING[k].e+'×'+m[k]).join(' ');};
+const stepStr=r=>ingStr(r.ings)+(r.p?' → '+PROC[r.p].e:'')+' → 🛎️';
+// บอกขั้นต่อไปของจานนี้แบบสั้นที่สุด: ขาดอะไร / ต้องเข้าเครื่องไหน / ส่งได้แล้ว
+function nextStep(d){
+  if(!d)return null;
+  if(d.p==='burnt')return{icon:'🗑️',text:'ไหม้ → 🗑️',kind:'danger'};
+  const have=cnt(d.ings),pool=[...S.orders.map(o=>R(o.r)),...RECIPES];
+  for(const r of pool){
+    const need=cnt(r.ings);
+    if(Object.keys(have).some(k=>have[k]>(need[k]||0)))continue;
+    if(d.p&&d.p!==r.p)continue;
+    const miss=Object.keys(need).filter(k=>(have[k]||0)<need[k]);
+    if(miss.length){if(d.p)continue;const k=miss[0];return{icon:ING[k].e,text:'ขาด '+ING[k].e+'×'+(need[k]-(have[k]||0)),kind:'need'};}
+    if(r.p&&!d.p)return{icon:PROC[r.p].e,text:'→ '+PROC[r.p].e+' '+PROC[r.p].n,kind:'go'};
+    return{icon:r.e,text:'→ 🛎️ ส่ง',kind:'ok'};
+  }
+  return{icon:'🗑️',text:'ผิดสูตร → 🗑️',kind:'danger'};
+}
+
+function newState(pids){
+  const st={phase:'play',clock:0,time:ROUND,score:0,served:{},missed:0,seen:{},players:[],stations:{},orders:[],pings:[],fx:[],next:2,oid:1,pc:1,hint};
+  for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){const c=MAP[y][x];if('#LO'.includes(c))st.stations[key(x,y)]={item:null,prog:0};}
+  pids.forEach((pid,i)=>st.players.push({pid,x:SPAWN[i][0],y:SPAWN[i][1],fx:0,fy:1,hold:null}));
+  return st;
+}
+
+/* ===================== ตรรกะเกม (เครื่อง host/local เท่านั้น) ===================== */
+function hits(x,y,r){
+  for(let ty=Math.floor(y-r);ty<=Math.floor(y+r);ty++)for(let tx=Math.floor(x-r);tx<=Math.floor(x+r);tx++){
+    if(!solid(tx,ty))continue;
+    const cx=Math.max(tx,Math.min(x,tx+1)),cy=Math.max(ty,Math.min(y,ty+1));
+    if((x-cx)**2+(y-cy)**2<r*r)return true;}
+  return false;
+}
+function target(p){
+  let tx=Math.floor(p.x+p.fx*0.8),ty=Math.floor(p.y+p.fy*0.8);
+  return [Math.max(0,Math.min(COLS-1,tx)),Math.max(0,Math.min(ROWS-1,ty))];
+}
+function fx(x,y,text,c){S.fx.push({x,y,text,c:c||'#5B4636',born:S.clock});}
+function canMerge(a,b){return a&&b&&!a.p&&!b.p&&a.ings.length+b.ings.length<=3;}
+
+function interact(p){
+  const [tx,ty]=target(p),c=MAP[ty][tx],st=S.stations[key(tx,ty)];
+  if(CRATE[c]){
+    const ing={ings:[CRATE[c]],p:null};
+    if(!p.hold)p.hold=ing;
+    else if(canMerge(p.hold,ing))p.hold.ings.push(CRATE[c]);
+    return;
+  }
+  if(c==='X'){if(p.hold){p.hold=null;fx(tx+.5,ty,'ทิ้งแล้ว','#888');}return;}
+  if(c==='W'){
+    if(!p.hold)return;
+    const r=match(p.hold);
+    const o=r&&S.orders.find(o=>o.r===r.id);
+    if(o){
+      const pts=30+Math.ceil(o.t/o.max*30);S.score+=pts;S.served[r.id]=(S.served[r.id]||0)+1;o.qty--;p.hold=null;
+      if(o.qty<=0){S.orders=S.orders.filter(q=>q!==o);S.score+=30;fx(tx+.5,ty,'+'+(pts+30)+' '+r.e+' ครบ!','#2A9D8F');}
+      else fx(tx+.5,ty,'+'+pts+' '+r.e+' อีก ×'+o.qty,'#2A9D8F');
+    }
+    else fx(tx+.5,ty,r?'❌ ไม่มีออเดอร์ '+r.e:'❌ ยังไม่เสร็จ','#E5484D');
+    return;
+  }
+  if(!st)return;
+  const isMachine=c==='L'||c==='O';
+  if(p.hold&&!st.item){st.item=p.hold;p.hold=null;if(isMachine)st.prog=0;}
+  else if(!p.hold&&st.item){p.hold=st.item;st.item=null;st.prog=0;}
+  else if(p.hold&&st.item&&canMerge(st.item,p.hold)){st.item.ings.push(...p.hold.ings);p.hold=null;}
+  else if(p.hold&&st.item&&canMerge(p.hold,st.item)){p.hold.ings.push(...st.item.ings);st.item=null;}
+}
+
+function update(dt){
+  S.clock+=dt;S.time-=dt;
+  if(S.time<=0){S.time=0;S.phase='end';return;}
+  for(const p of S.players){
+    const k=inputs[p.pid]||{};
+    let vx=(k.r?1:0)-(k.l?1:0),vy=(k.d?1:0)-(k.u?1:0);
+    if(vx||vy){
+      if(Math.abs(vx)>=Math.abs(vy)){p.fx=Math.sign(vx);p.fy=0}else{p.fx=0;p.fy=Math.sign(vy)}
+      const l=Math.hypot(vx,vy),sp=4.2*dt;vx=vx/l*sp;vy=vy/l*sp;
+      if(!hits(p.x+vx,p.y,.34))p.x+=vx;
+      if(!hits(p.x,p.y+vy,.34))p.y+=vy;
+    }
+    if(acts[p.pid]){acts[p.pid]=false;interact(p);}
+  }
+  for(const k in S.stations){
+    const st=S.stations[k];if(!st.item)continue;
+    const [x,y]=k.split(',').map(Number),c=MAP[y][x];
+    if(c==='L'&&!st.item.p){st.prog+=dt;if(st.prog>=PROC.blend.t){st.item.p='blend';fx(x+.5,y,'ปั่นเสร็จ!','#2A9D8F');}}
+    if(c==='O'){
+      if(!st.item.p){st.prog+=dt;if(st.prog>=PROC.bake.t){st.item.p='bake';fx(x+.5,y,'อบเสร็จ!','#2A9D8F');}}
+      else if(st.item.p==='bake'){st.prog+=dt;if(st.prog>=BURN_AT){st.item.p='burnt';fx(x+.5,y,'ไหม้!! 🔥','#E5484D');}}
+    }
+  }
+  for(const o of S.orders)o.t-=dt;
+  const gone=S.orders.filter(o=>o.t<=0);
+  if(gone.length){S.missed+=gone.length;S.score=Math.max(0,S.score-20*gone.length);S.orders=S.orders.filter(o=>o.t>0);}
+  S.next-=dt;
+  if(S.next<=0&&S.orders.length<4){
+    const el=ROUND-S.time, pool=el<40?RECIPES.slice(0,3):RECIPES;
+    const r=pool[Math.floor(Math.random()*pool.length)];
+    const qty=el>40&&Math.random()<.4?2:1,max=(S.hint?70:55)+(qty-1)*30;
+    S.orders.push({id:S.oid++,r:r.id,t:max,max,qty});S.seen[r.id]=1;
+    S.next=el<60?13+Math.random()*4:8+Math.random()*4;
+  }
+  S.pings=S.pings.filter(q=>S.clock-q.born<3.2);
+  S.fx=S.fx.filter(f=>S.clock-f.born<1.3);
+}
+
+function addPing(pid,p){
+  const mine=S.pings.filter(q=>q.pid===pid),last=mine[mine.length-1];
+  if(last&&S.clock-last.born<0.9&&last.text===p.text){last.combo=Math.min(last.combo+1,6);last.born=S.clock;last.x=p.x;last.y=p.y;return;}
+  if(mine.length>=5)S.pings=S.pings.filter(q=>q!==mine[0]);
+  S.pings.push({id:S.pc++,pid,x:p.x,y:p.y,icon:p.icon,text:p.text,kind:p.kind,born:S.clock,combo:1});
+}
+
+/* ===================== Ping ตามบริบท ===================== */
+function contextPing(tx,ty){
+  const c=MAP[ty]&&MAP[ty][tx],st=S.stations[key(tx,ty)],at={x:tx+.5,y:ty+.5};
+  if(c===undefined)return null;
+  if(CRATE[c]){const i=ING[CRATE[c]];return{...at,icon:'🙋',text:'ขอ '+i.e+'×1',kind:'need'};}
+  if(c==='W')return{...at,icon:'🛎️',text:'ส่ง!',kind:'go'};
+  if(c==='X')return{...at,icon:'🗑️',text:'ทิ้ง!',kind:'go'};
+  if(c==='L'||c==='O'){
+    const pe=c==='O'?'♨️':'🌀';
+    if(!st.item)return{...at,icon:pe,text:'ใช้ '+pe,kind:'go'};
+    if(st.item.p==='burnt')return{...at,icon:'🔥',text:'ไหม้! → 🗑️',kind:'danger'};
+    if(st.item.p)return{...at,icon:'✅',text:'เสร็จ! หยิบ',kind:c==='O'?'danger':'ok'};
+    return{...at,icon:'⏳',text:'รอ '+pe,kind:'wait'};
+  }
+  if(c==='#'){
+    if(st&&st.item){const n=nextStep(st.item);return{...at,...n};}
+    return{...at,icon:'📍',text:'วาง!',kind:'go'};
+  }
+  return{...at,icon:'📍',text:'มานี่!',kind:'go'};
+}
+function sendPing(pid,p){
+  if(!p||!S||S.phase!=='play')return;
+  if(mode==='client'){hostConn&&hostConn.open&&hostConn.send({t:'ping',p});}
+  else addPing(pid,p);
+}
+function wheelPing(pid,i){
+  if(!S)return;const pl=S.players.find(q=>q.pid===pid);if(!pl)return;
+  sendPing(pid,{x:pl.x,y:pl.y-.2,...WHEEL[i]});
+}
+function doAct(pid){
+  if(!S||S.phase!=='play')return;
+  if(mode==='client'){hostConn&&hostConn.open&&hostConn.send({t:'act'});}
+  else acts[pid]=true;
+}
+function frontPing(pid){
+  const pl=S&&S.players.find(q=>q.pid===pid);if(!pl)return;
+  const [tx,ty]=target(pl);sendPing(pid,contextPing(tx,ty));
+}
+
+/* ===================== ปุ่มกด ===================== */
+const keys={};
+const P1={u:['KeyW'],d:['KeyS'],l:['KeyA'],r:['KeyD']},P2={u:['ArrowUp'],d:['ArrowDown'],l:['ArrowLeft'],r:['ArrowRight']};
+const readK=m=>({u:m.u.some(k=>keys[k]),d:m.d.some(k=>keys[k]),l:m.l.some(k=>keys[k]),r:m.r.some(k=>keys[k])});
+const me=()=>mode==='local'?localPids[0]:myPid;
+addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT')return;
+  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();
+  if(e.repeat&&!/Digit|KeyG|Period/.test(e.code)){keys[e.code]=true;return;}
+  keys[e.code]=true;
+  if(mode==='menu')return;
+  const two=mode==='local'&&localPids.length>1;
+  if(['KeyF','Space','KeyE'].includes(e.code)||(!two&&['Enter','Slash'].includes(e.code)))doAct(me());
+  else if(two&&['Enter','Slash'].includes(e.code))doAct(localPids[1]);
+  if(e.code==='KeyG')frontPing(me());
+  if(e.code==='Period')frontPing(two?localPids[1]:me());
+  const m=e.code.match(/^Digit([1-6])$/);if(m)wheelPing(me(),+m[1]-1);
+});
+addEventListener('keyup',e=>{keys[e.code]=false;});
+addEventListener('blur',()=>{for(const k in keys)keys[k]=false;});
+
+function canvasPos(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height];}
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+cv.addEventListener('pointerdown',e=>{
+  if(!S||S.phase!=='play')return;
+  const [mx,my]=canvasPos(e);
+  if(e.button===2){wheel={cx:mx,cy:my,sel:-1};return;}
+  if(e.button!==0)return;
+  if(my<HUD){
+    const i=Math.floor((mx-10)/215),o=S.orders[i];
+    if(o&&mx<10+i*215+205){const r=R(o.r);sendPing(me(),{x:(10+i*215+102)/TILE,y:(60-HUD)/TILE,icon:r.e,text:'×'+o.qty+' = '+stepStr(r),kind:'need'});}
+    return;
+  }
+  sendPing(me(),contextPing(Math.floor(mx/TILE),Math.floor((my-HUD)/TILE)));
+});
+cv.addEventListener('pointermove',e=>{
+  if(!wheel)return;const [mx,my]=canvasPos(e),dx=mx-wheel.cx,dy=my-wheel.cy;
+  wheel.sel=Math.hypot(dx,dy)<28?-1:Math.floor(((Math.atan2(dy,dx)+Math.PI/2+Math.PI*2+Math.PI/6)%(Math.PI*2))/(Math.PI/3));
+});
+addEventListener('pointerup',e=>{if(e.button===2&&wheel){if(wheel.sel>=0)wheelPing(me(),wheel.sel);wheel=null;}});
+
+$('wheelBtns').innerHTML=WHEEL.map((w,i)=>`<button data-i="${i}">${w.icon}<br>${w.text}</button>`).join('');
+$('wheelBtns').addEventListener('click',e=>{const b=e.target.closest('button');if(b)wheelPing(me(),+b.dataset.i);});
+
+/* ===================== ออนไลน์ (PeerJS / WebRTC) ===================== */
+const PFX='signsip-cafe-';
+const show=id=>{for(const o of ['menu','lobby','end'])$(o).classList.toggle('hidden',o!==id);};
+function netErr(msg){$('menuMsg').textContent=msg;$('lobbyMsg').textContent=msg;}
+function hasPeer(){if(typeof Peer==='undefined'){netErr('โหลดระบบออนไลน์ไม่ได้ (ต้องเปิดผ่านเว็บจริง เช่น GitHub Pages และมีอินเทอร์เน็ต) — ลองโหมดเล่นเครื่องเดียวก่อนได้');return false;}return true;}
+function randCode(){const a='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<4;i++)s+=a[Math.floor(Math.random()*a.length)];return s;}
+function renderLobby(){
+  $('lPlayers').innerHTML=lobbyPids.map(p=>`<span style="background:${PCOL[p]}">P${p+1}${p===myPid?' (คุณ)':''}</span>`).join('');
+}
+function hostGame(){
+  if(!hasPeer())return;
+  const code=randCode();
+  peer=new Peer(PFX+code);
+  netErr('กำลังสร้างห้อง…');
+  peer.on('open',()=>{mode='host';myPid=0;lobbyPids=[0];conns=[];$('lCode').textContent=code;$('bStart').classList.remove('hidden');$('lWait').classList.add('hidden');netErr('');renderLobby();show('lobby');});
+  peer.on('connection',c=>{
+    c.on('open',()=>{
+      const free=[1,2,3].find(p=>!lobbyPids.includes(p));
+      if(free===undefined){c.send({t:'full'});setTimeout(()=>c.close(),300);return;}
+      conns.push({c,pid:free});lobbyPids.push(free);lobbyPids.sort();
+      c.send({t:'welcome',pid:free});broadcast({t:'lobby',pids:lobbyPids});renderLobby();
+      if(S&&!S.players.find(p=>p.pid===free)){const i=S.players.length;S.players.push({pid:free,x:SPAWN[i][0],y:SPAWN[i][1],fx:0,fy:1,hold:null});}
+    });
+    c.on('data',d=>{
+      const cc=conns.find(q=>q.c===c);if(!cc)return;
+      if(d.t==='keys')inputs[cc.pid]=d.k;
+      if(d.t==='act')acts[cc.pid]=true;
+      if(d.t==='ping'&&S&&S.phase==='play')addPing(cc.pid,d.p);
+    });
+    c.on('close',()=>{const cc=conns.find(q=>q.c===c);if(!cc)return;conns=conns.filter(q=>q!==cc);lobbyPids=lobbyPids.filter(p=>p!==cc.pid);inputs[cc.pid]={};broadcast({t:'lobby',pids:lobbyPids});renderLobby();});
+  });
+  peer.on('error',e=>{if(e.type==='unavailable-id'){peer.destroy();hostGame();}else netErr('เชื่อมต่อไม่ได้: '+e.type);});
+}
+function joinGame(code){
+  if(!hasPeer())return;
+  code=code.trim().toUpperCase();if(code.length!==4){netErr('ใส่รหัสห้อง 4 ตัว');return;}
+  netErr('กำลังเข้าห้อง '+code+'…');
+  peer=new Peer();
+  peer.on('open',()=>{
+    hostConn=peer.connect(PFX+code,{reliable:true});
+    hostConn.on('open',()=>{mode='client';netErr('');});
+    hostConn.on('data',onClientData);
+    hostConn.on('close',()=>{if(mode==='client'){leave();netErr('หลุดจากห้องแล้ว (เจ้าของห้องออก?)');}});
+  });
+  peer.on('error',e=>netErr(e.type==='peer-unavailable'?'ไม่เจอห้องนี้ ลองเช็กรหัสอีกที':'เชื่อมต่อไม่ได้: '+e.type));
+}
+function onClientData(d){
+  if(d.t==='full'){netErr('ห้องเต็มแล้ว (4 คน)');return;}
+  if(d.t==='welcome'){myPid=d.pid;$('lCode').textContent='✔';$('bStart').classList.add('hidden');$('lWait').classList.remove('hidden');show('lobby');}
+  if(d.t==='lobby'){lobbyPids=d.pids;renderLobby();}
+  if(d.t==='state'){
+    if(S)for(const p of S.players)prevPos[p.pid]=[p.x,p.y];
+    const was=S&&S.phase;S=d.s;lastRecv=performance.now();
+    if(S.phase==='play'&&was!=='play'){endShown=false;show(null);clearLog();}
+  }
+}
+function broadcast(m){for(const {c} of conns)if(c.open)c.send(m);}
+function leave(){
+  try{peer&&peer.destroy();}catch(e){}
+  peer=null;hostConn=null;conns=[];mode='menu';S=null;show('menu');
+}
+
+/* ===================== เริ่ม/จบเกม ===================== */
+function startGame(pids){
+  hint=$('hintChk').checked;S=newState(pids);inputs={};acts={};endShown=false;seenPing={};clearLog();show(null);
+}
+$('bLocal').onclick=()=>{mode='local';localPids=[0,1];myPid=0;startGame(localPids);};
+$('bHost').onclick=hostGame;
+$('bJoin').onclick=()=>joinGame($('codeIn').value);
+$('codeIn').addEventListener('keydown',e=>{if(e.key==='Enter')joinGame($('codeIn').value);});
+$('bStart').onclick=()=>startGame(lobbyPids);
+$('bLeave').onclick=leave;
+
+function showEnd(){
+  endShown=true;
+  const seen=RECIPES.filter(r=>S.seen[r.id]);
+  const served=Object.values(S.served).reduce((a,b)=>a+b,0);
+  const card=r=>`<div class="sg"><div class="im">${r.e}</div><b>${r.n}</b><br><small>${stepStr(r)}<br>${S.served[r.id]?'✅ ส่ง ×'+S.served[r.id]:'❌ ยังไม่ได้ส่ง'}</small></div>`;
+  const quiz=shuffle(seen.length?seen:RECIPES).slice(0,3);
+  let qi=0,right=0;
+  const p=$('endPanel');
+  p.innerHTML=`<h2 style="margin:0">ปิดร้านแล้ว! ⭐ ${S.score}</h2><p style="margin:4px 0">ส่งได้ ${served} จาน · ลูกค้ารอนานจนกลับ ${S.missed} คน</p>
+   <h3 style="margin:10px 0 0">📋 สูตรที่เจอวันนี้</h3><div class="signs">${seen.map(card).join('')||'<small>ยังไม่มีลูกค้าเลย</small>'}</div>
+   <div id="quiz" class="box" style="box-shadow:none;background:#FFF6EC"></div>
+   <div class="row" style="margin-top:12px;justify-content:center">${mode!=='client'?'<button id="bAgain">🔁 เล่นอีกรอบ</button>':'<small>รอเจ้าของห้องเริ่มรอบใหม่…</small>'}<button id="bMenu" style="background:#eee;box-shadow:0 3px 0 #ccc">🏠 เมนู</button></div>`;
+  const q=$('quiz');
+  function ask(){
+    if(qi>=quiz.length){q.innerHTML=`<h3 style="margin:0">ควิซ: ถูก ${right}/${quiz.length} ข้อ ${right===quiz.length?'🎉':'💪'}</h3>`;return;}
+    const r=quiz[qi],opts=shuffle([r,...shuffle(RECIPES.filter(x=>x!==r)).slice(0,3)]);
+    q.innerHTML=`<h3 style="margin:0">ควิซ ${qi+1}/${quiz.length}: ทำ ${r.n} ยังไง?</h3><div style="font-size:52px;line-height:1.2">${r.e}</div><div class="opts">${opts.map(o=>`<button data-id="${o.id}">${stepStr(o)}</button>`).join('')}</div>`;
+    q.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{
+      const ok=b.dataset.id===r.id;if(ok)right++;
+      q.querySelectorAll('.opts button').forEach(x=>{x.disabled=true;if(x.dataset.id===r.id)x.className='ok';});
+      if(!ok)b.className='no';
+      qi++;setTimeout(ask,900);
+    });
+  }
+  ask();
+  const ag=$('bAgain');if(ag)ag.onclick=()=>startGame(mode==='host'?lobbyPids:localPids);
+  $('bMenu').onclick=leave;
+  show('end');
+}
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+
+/* ===================== log + การแจ้งเตือนด้วยภาพ ===================== */
+function clearLog(){$('log').innerHTML='';seenPing={};}
+function trackPings(){
+  for(const q of S.pings){
+    const s=seenPing[q.id];
+    if(!s){
+      const li=document.createElement('li');li.style.borderColor=PDARK[q.pid];
+      li.textContent=`P${q.pid+1}: ${q.icon} ${q.text}`+(q.combo>1?` ×${q.combo}`:'');
+      $('log').prepend(li);while($('log').children.length>12)$('log').lastChild.remove();
+      seenPing[q.id]={li,combo:q.combo};
+      if(q.kind==='danger'){flash=1;try{navigator.vibrate&&navigator.vibrate(150);}catch(e){}}
+    }else if(s.combo!==q.combo){s.combo=q.combo;s.li.textContent=`P${q.pid+1}: ${q.icon} ${q.text} ×${q.combo}`;if(q.kind==='danger')flash=1;}
+  }
+}
+
+/* ===================== วาดภาพ ===================== */
+function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
+function emoji(e,x,y,s){ctx.font=`${s}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(e,x,y);}
+function text(t,x,y,s,c,w){ctx.font=`${w||400} ${s}px Mitr,"Noto Sans Thai",sans-serif`;ctx.fillStyle=c||'#5B4636';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t,x,y);}
+
+function drawDish(cx,cy,d,s){
+  ctx.fillStyle='#fff';ctx.strokeStyle='#D9C3B0';ctx.lineWidth=2;
+  ctx.beginPath();ctx.ellipse(cx,cy+s*.18,s*.55,s*.32,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+  if(d.p==='burnt'){emoji('💨',cx,cy,s*.7);return;}
+  const r=match(d);
+  if(r){emoji(r.e,cx,cy,s*.75);return;}
+  const m=cnt(d.ings),ks=Object.keys(m),n=ks.length;
+  ks.forEach((k,i)=>{const x=cx+(i-(n-1)/2)*s*.44;emoji(ING[k].e,x,cy,s*.45);if(m[k]>1)text('×'+m[k],x+s*.2,cy+s*.25,Math.max(10,s*.3),'#E07A5F',600);});
+  if(d.p)emoji(PROC[d.p].e,cx+s*.45,cy-s*.35,s*.3);
+}
+function bar(x,y,w,f,c){rr(x,y,w,8,4);ctx.fillStyle='#fff';ctx.fill();rr(x,y,w*Math.max(0,Math.min(1,f)),8,4);ctx.fillStyle=c;ctx.fill();}
+
+function drawMap(clk){
+  for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){
+    const c=MAP[y][x],px=x*TILE,py=y*TILE;
+    if(c==='.'){ctx.fillStyle=(x+y)%2?'#FBEFE3':'#F6E4D2';ctx.fillRect(px,py,TILE,TILE);continue;}
+    ctx.fillStyle='#F6E4D2';ctx.fillRect(px,py,TILE,TILE);
+    const base=c==='W'?'#BFE3D6':c==='O'?'#F2B8B0':c==='L'?'#C9DDF0':c==='X'?'#D8D2CC':'#EBCBA9';
+    rr(px+2,py+2,TILE-4,TILE-4,12);ctx.fillStyle=base;ctx.fill();
+    rr(px+2,py+2,TILE-4,TILE-14,12);ctx.fillStyle='rgba(255,255,255,.35)';ctx.fill();
+    if(CRATE[c]){emoji(ING[CRATE[c]].e,px+30,py+26,28);text(ING[CRATE[c]].n,px+30,py+50,11);}
+    if(c==='L'){emoji('🌀',px+30,py+22,22);text('ปั่น',px+30,py+50,11);}
+    if(c==='O'){rr(px+10,py+12,40,30,6);ctx.fillStyle='#8A5A52';ctx.fill();text('อบ ♨️',px+30,py+51,11);}
+    if(c==='X'){emoji('🗑️',px+30,py+26,28);text('ถังขยะ',px+30,py+50,11);}
+    if(c==='W'){for(let i=0;i<4;i++){ctx.fillStyle=i%2?'#fff':'#F28B82';ctx.fillRect(px+4+i*13,py+4,13,10);}emoji('🛎️',px+30,py+32,24);text('ส่ง',px+30,py+52,11);}
+  }
+  for(const k in S.stations){
+    const st=S.stations[k];if(!st.item)continue;
+    const [x,y]=k.split(',').map(Number),c=MAP[y][x],cx=x*TILE+30,cy=y*TILE+28;
+    drawDish(cx,cy,st.item,34);
+    if(c==='L'&&!st.item.p)bar(x*TILE+8,y*TILE+4,44,st.prog/PROC.blend.t,'#4F7CC2');
+    if(c==='O'){
+      if(!st.item.p)bar(x*TILE+8,y*TILE+4,44,st.prog/PROC.bake.t,'#F08A4B');
+      else if(st.item.p==='bake'){const f=(st.prog-PROC.bake.t)/(BURN_AT-PROC.bake.t);bar(x*TILE+8,y*TILE+4,44,f,'#E5484D');if(f>.4&&Math.sin(clk*12)>0)emoji('⚠️',cx+22,cy-22,18);}
+      else if(st.item.p==='burnt'){ctx.globalAlpha=.7+.3*Math.sin(clk*15);emoji('🔥',cx,cy-6,38+4*Math.sin(clk*9));ctx.globalAlpha=1;}
+    }
+  }
+}
+
+function playerPos(p){
+  if(mode!=='client'||!prevPos[p.pid])return[p.x,p.y];
+  const f=Math.min(1,(performance.now()-lastRecv)/55),[ax,ay]=prevPos[p.pid];
+  return[ax+(p.x-ax)*f,ay+(p.y-ay)*f];
+}
+function drawPlayers(clk){
+  const mine=mode==='local'?localPids:[myPid];
+  for(const p of S.players){
+    if(!mine.includes(p.pid))continue;
+    const [tx,ty]=target(p);
+    ctx.setLineDash([6,5]);ctx.lineWidth=3;ctx.strokeStyle=PDARK[p.pid];rr(tx*TILE+3,ty*TILE+3,TILE-6,TILE-6,12);ctx.stroke();ctx.setLineDash([]);
+  }
+  const list=S.players.slice().sort((a,b)=>a.y-b.y);
+  for(const p of list){
+    const [x,y]=playerPos(p),px=x*TILE,py=y*TILE,r=TILE*.33,bob=Math.sin(clk*8+p.pid)*1.5;
+    ctx.fillStyle='rgba(91,70,54,.15)';ctx.beginPath();ctx.ellipse(px,py+r*.9,r*.9,r*.35,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=PCOL[p.pid];ctx.strokeStyle=PDARK[p.pid];ctx.lineWidth=3;
+    ctx.beginPath();ctx.arc(px,py+bob,r,0,Math.PI*2);ctx.fill();ctx.stroke();
+    ctx.fillStyle='#fff';ctx.strokeStyle='#E6D6C6';ctx.lineWidth=2;
+    rr(px-r*.65,py-r*1.35+bob,r*1.3,r*.55,6);ctx.fill();ctx.stroke();
+    ctx.beginPath();ctx.arc(px-r*.35,py-r*1.4+bob,r*.32,0,Math.PI*2);ctx.arc(px+r*.35,py-r*1.4+bob,r*.32,0,Math.PI*2);ctx.arc(px,py-r*1.55+bob,r*.36,0,Math.PI*2);ctx.fill();
+    const ex=p.fx*r*.3,ey=p.fy*r*.25;
+    ctx.fillStyle='#5B4636';ctx.beginPath();ctx.arc(px-7+ex,py-2+ey+bob,2.6,0,Math.PI*2);ctx.arc(px+7+ex,py-2+ey+bob,2.6,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='rgba(240,120,120,.45)';ctx.beginPath();ctx.arc(px-12+ex,py+5+ey+bob,3.5,0,Math.PI*2);ctx.arc(px+12+ex,py+5+ey+bob,3.5,0,Math.PI*2);ctx.fill();
+    text('P'+(p.pid+1),px,py+r+12,12,PDARK[p.pid],600);
+    if(p.hold)drawDish(px+p.fx*r*.9,py+p.fy*r*.6-r*.1,p.hold,30);
+    if(p.hold&&S.hint){
+      const ns=nextStep(p.hold),K=KIND[ns.kind]||KIND.go;
+      ctx.font='600 12px Mitr,"Noto Sans Thai",sans-serif';const tw=ctx.measureText(ns.text).width+16,by=py-r*3.3+bob;
+      rr(px-tw/2,by-11,tw,22,11);ctx.fillStyle=K.c;ctx.fill();text(ns.text,px,by+1,12,'#fff',600);
+    }
+  }
+}
+function shape(s,x,y,r){
+  ctx.beginPath();
+  if(s==='circle')ctx.arc(x,y,r,0,Math.PI*2);
+  else if(s==='tri'){ctx.moveTo(x,y-r);ctx.lineTo(x+r*.95,y+r*.7);ctx.lineTo(x-r*.95,y+r*.7);ctx.closePath();}
+  else if(s==='diamond'){ctx.moveTo(x,y-r);ctx.lineTo(x+r,y);ctx.lineTo(x,y+r);ctx.lineTo(x-r,y);ctx.closePath();}
+  else ctx.rect(x-r*.8,y-r*.8,r*1.6,r*1.6);
+}
+function drawPings(clk){
+  for(const q of S.pings){
+    const age=clk-q.born;if(age<0||age>3.2)continue;
+    const K=KIND[q.kind]||KIND.go,sc=1+(q.combo-1)*.28,x=q.x*TILE,y=q.y*TILE;
+    const fade=age>2.6?1-(age-2.6)/.6:1,pop=age<.18?age/.18:1;
+    ctx.save();ctx.globalAlpha=fade;
+    for(let k=0;k<2;k++){const t=((age+k*.4)%.8)/.8;ctx.strokeStyle=K.c;ctx.globalAlpha=fade*(1-t);ctx.lineWidth=4;shape(K.s,x,y,(12+34*t)*sc);ctx.stroke();}
+    ctx.globalAlpha=fade;ctx.fillStyle=K.c;shape(K.s,x,y,9*sc);ctx.fill();
+    ctx.font='600 14px Mitr,"Noto Sans Thai",sans-serif';const tw=ctx.measureText(q.text).width+44;
+    const bx=Math.max(tw*sc/2+8,Math.min(W-tw*sc/2-8,x)),by=Math.max(22*sc-HUD+4,y-34*sc);
+    ctx.translate(bx,by);ctx.rotate(Math.sin(clk*30)*.04*(q.combo-1));ctx.scale(pop*sc,pop*sc);
+    rr(-tw/2,-17,tw,34,17);ctx.fillStyle='#fff';ctx.fill();ctx.lineWidth=3;ctx.strokeStyle=PDARK[q.pid];ctx.stroke();
+    emoji(q.icon,-tw/2+19,0,18);text(q.text,12,1,14,K.c,600);
+    if(q.combo>1){ctx.fillStyle=K.c;ctx.beginPath();ctx.arc(tw/2-2,-15,11,0,Math.PI*2);ctx.fill();text('×'+q.combo,tw/2-2,-14,11,'#fff',600);}
+    ctx.restore();
+    const pl=S.players.find(p=>p.pid===q.pid);
+    if(pl&&age<1.5&&Math.hypot(pl.x-q.x,pl.y-q.y)>.6){const [px,py]=playerPos(pl);emoji(q.icon,px*TILE,py*TILE-TILE*.85,18);}
+  }
+}
+function drawFx(clk){
+  for(const f of S.fx){const a=clk-f.born;ctx.globalAlpha=Math.max(0,1-a/1.3);text(f.text,f.x*TILE,f.y*TILE-a*30,16,f.c,600);}
+  ctx.globalAlpha=1;
+}
+function drawHUD(clk){
+  ctx.fillStyle='#FFF6E9';ctx.fillRect(0,0,W,HUD);ctx.fillStyle='#EBD3BB';ctx.fillRect(0,HUD-4,W,4);
+  for(let i=0;i<4;i++){
+    const x=10+i*215,y=9;
+    rr(x,y,205,92,16);
+    const o=S.orders[i];
+    if(!o){ctx.setLineDash([6,6]);ctx.strokeStyle='#E7CDB3';ctx.lineWidth=2;ctx.stroke();ctx.setLineDash([]);text('รอลูกค้า…',x+102,y+46,13,'#C9AE95');continue;}
+    const r=R(o.r),f=o.t/o.max,urgent=f<.25;
+    ctx.fillStyle=urgent&&Math.sin(clk*10)>0?'#FFE3DC':'#fff';ctx.fill();ctx.strokeStyle='#E7CDB3';ctx.lineWidth=2;ctx.stroke();
+    rr(x+8,y+8,76,76,12);ctx.fillStyle='#E4D8EE';ctx.fill();
+    emoji(r.e,x+46,y+46,44);
+    ctx.fillStyle='#E07A5F';ctx.beginPath();ctx.arc(x+78,y+14,15,0,Math.PI*2);ctx.fill();text('×'+o.qty,x+78,y+15,14,'#fff',600);
+    text(r.n,x+146,y+20,13,'#5B4636',600);
+    if(S.hint){text(ingStr(r.ings),x+146,y+42,15);text((r.p?'→ '+PROC[r.p].e+' ':'')+'→ 🛎️',x+146,y+62,15);}
+    else text('?',x+146,y+50,26,'#C9AE95',600);
+    bar(x+92,y+76,104,f,f>.5?'#7CC6A4':f>.25?'#F3B562':'#E5484D');
+  }
+  const t=Math.ceil(S.time);
+  rr(872,9,80,44,14);ctx.fillStyle=t<=20&&Math.sin(clk*8)>0?'#FFD0C6':'#fff';ctx.fill();
+  text(`⏱ ${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`,912,32,15,'#5B4636',600);
+  rr(872,57,80,44,14);ctx.fillStyle='#fff';ctx.fill();text('⭐ '+S.score,912,80,15,'#E07A5F',600);
+}
+function drawWheel(){
+  if(!wheel)return;
+  ctx.save();ctx.translate(wheel.cx,wheel.cy);
+  ctx.fillStyle='rgba(91,70,54,.25)';ctx.beginPath();ctx.arc(0,0,110,0,Math.PI*2);ctx.fill();
+  WHEEL.forEach((w,i)=>{
+    const a=i*Math.PI/3-Math.PI/2,x=Math.cos(a)*72,y=Math.sin(a)*72,sel=i===wheel.sel;
+    ctx.fillStyle=sel?KIND[w.kind].c:'#fff';ctx.beginPath();ctx.arc(x,y,sel?36:31,0,Math.PI*2);ctx.fill();
+    emoji(w.icon,x,y-7,20);text(w.text,x,y+15,10,sel?'#fff':'#5B4636',600);
+  });
+  ctx.restore();
+}
+function drawIdle(clk){
+  ctx.fillStyle='#FBEFE3';ctx.fillRect(0,0,W,H);
+  for(let i=0;i<14;i++){const e=['🧋','☕','🍓','🍞','🍫','🥛','🤟'][i%7];ctx.globalAlpha=.35;emoji(e,(i*137+clk*20)%W,(i*83)%H+Math.sin(clk+i)*10,34);}
+  ctx.globalAlpha=1;
+}
+
+/* ===================== ลูป ===================== */
+let last=performance.now();
+function loop(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(mode==='local'){inputs[localPids[0]]=readK(P1);if(localPids[1]!==undefined)inputs[localPids[1]]=readK(P2);}
+  else if(mode==='host'||mode==='client'){
+    const a=readK(P1),b=readK(P2),k={u:a.u||b.u,d:a.d||b.d,l:a.l||b.l,r:a.r||b.r};
+    if(mode==='host')inputs[0]=k;
+    else{const s=JSON.stringify(k);if(s!==lastSent&&hostConn&&hostConn.open){hostConn.send({t:'keys',k});lastSent=s;}}
+  }
+  if(S&&(mode==='local'||mode==='host')&&S.phase==='play')update(dt);
+  if(S&&mode==='host'){sendTimer+=dt;if(sendTimer>=.05){sendTimer=0;broadcast({t:'state',s:S});}}
+  let clk=S?S.clock:now/1000;
+  if(S&&mode==='client'&&S.phase==='play')clk+=Math.min(.2,(now-lastRecv)/1000);
+  ctx.clearRect(0,0,W,H);
+  if(!S)drawIdle(now/1000);
+  else{
+    trackPings();
+    drawHUD(clk);
+    ctx.save();ctx.translate(0,HUD);drawMap(clk);drawPlayers(clk);drawFx(clk);drawPings(clk);ctx.restore();
+    drawWheel();
+    if(flash>0){ctx.strokeStyle=`rgba(229,72,77,${flash})`;ctx.lineWidth=14;ctx.strokeRect(7,7,W-14,H-14);flash=Math.max(0,flash-dt*1.6);}
+    if(S.phase==='end'&&!endShown&&mode!=='menu')showEnd();
+  }
+  requestAnimationFrame(loop);
+}
+if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h){this.rect(x,y,w,h);};
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
