@@ -534,9 +534,13 @@ $('bQuit').onclick=leave;
 // ใส่ลิงก์ TURN จาก metered.ca (สมัครฟรี) เพื่อให้คนที่เน็ตบล็อกการต่อตรงเข้าห้องได้
 // เช่น 'https://ชื่อแอป.metered.live/api/v1/turn/credentials?apiKey=xxxxxxxx'
 const METERED_URL='';
-const STUN=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'}];
+// หรือใส่ USERNAME / PASSWORD ของ credential จาก dashboard.metered.ca (TURN Server → Credentials) ตรงนี้แทนก็ได้
+const TURN_USER='';
+const TURN_PASS='';
+const STUN=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'},{urls:'stun:stun.relay.metered.ca:80'}];
 async function iceConfig(){
   let ice=[...STUN];
+  if(TURN_USER&&TURN_PASS)ice=ice.concat(['turn:global.relay.metered.ca:80','turn:global.relay.metered.ca:80?transport=tcp','turn:global.relay.metered.ca:443','turns:global.relay.metered.ca:443?transport=tcp'].map(u=>({urls:u,username:TURN_USER,credential:TURN_PASS})));
   if(METERED_URL){try{const r=await fetch(METERED_URL);const j=await r.json();if(Array.isArray(j))ice=ice.concat(j);}catch(e){}}
   return{config:{iceServers:ice},debug:0};
 }
@@ -590,7 +594,7 @@ async function joinGame(code){
   peer.on('open',()=>{
     clearNetTimer();netErr('ขั้น 2/3: หาห้อง '+code+'…');
     hostConn=peer.connect(PFX+code,{reliable:true});
-    netTimer=setTimeout(()=>fail('ขั้น 3/3 ไม่ผ่าน: เจอห้องแล้วแต่ต่อตรงกับเจ้าของห้องไม่ได้ (เน็ต/เบราว์เซอร์บล็อก P2P)'+(METERED_URL?'':' — แก้ถาวรได้ด้วยการใส่ TURN')+TIPS),12000);
+    netTimer=setTimeout(()=>fail('ขั้น 3/3 ไม่ผ่าน: เจอห้องแล้วแต่ต่อตรงกับเจ้าของห้องไม่ได้ (เน็ต/เบราว์เซอร์บล็อก P2P)'+(METERED_URL||TURN_USER?'':' — แก้ถาวรได้ด้วยการใส่ TURN')+TIPS),12000);
     hostConn.on('iceStateChanged',s=>{if(s==='checking')netErr('ขั้น 3/3: เจอห้องแล้ว กำลังต่อตรงกับเจ้าของห้อง…');if(s==='failed')fail('ขั้น 3/3 ไม่ผ่าน: ต่อตรงกับเจ้าของห้องไม่ได้'+TIPS);});
     hostConn.on('open',()=>{clearNetTimer();joining=false;mode='client';netErr('');});
     hostConn.on('data',onClientData);
